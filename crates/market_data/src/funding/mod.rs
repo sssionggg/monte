@@ -49,6 +49,7 @@ fn stream(venue: &str) -> Option<&'static str> {
         "CDC" => Some("cdc/funding"),
         "EXTENDED" => Some("extended/perp/funding"),
         "GATE" => Some("gate/perp/funding"),
+        "GUM" => Some("gum/perp/funding"),
         "KALSHI" => Some("kalshi/perp/funding"),
         "KUCOIN" => Some("kucoin/perp/funding"),
         "LIGHTER" => Some("lighter/perp/funding"),

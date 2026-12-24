@@ -13,12 +13,13 @@ use std::collections::BTreeMap;
 pub fn supports_venue_time(instrument: &InstrumentId) -> bool {
     // Chain replay uses block or checkpoint time only as a replay clock.
     // HelloTrade has no venue clock. PENDLELOB uses block time only for
-    // trade pricing because the book has no corresponding clock.
+    // trade pricing because the book has no corresponding clock. Gum's chain
+    // time is in whole seconds, too coarse to time orders against its book.
     let source = SourceExchange::from_instrument(instrument);
     !source.is_onchain()
         && !matches!(
             source,
-            SourceExchange::HelloTrade | SourceExchange::PendleLob
+            SourceExchange::Gum | SourceExchange::HelloTrade | SourceExchange::PendleLob
         )
         && crate::OrderBookExchangeSimulator::simulates(instrument)
 }

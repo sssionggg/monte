@@ -92,6 +92,7 @@ mod tests {
             "HYPERLIQUID.MONUSDCP",
             "LIGHTER.MONUSDCP",
             "EXTENDED.BTCUSDCP",
+            "GUM.BTCUSDCP",
             "BINANCE.MONUSDTP",
             "MONUSDC",
         ] {

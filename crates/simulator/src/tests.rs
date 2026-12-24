@@ -3078,6 +3078,7 @@ fn level_gap_suspends_matching_until_a_fresh_image() {
         "KUCOIN.BTCUSDTP",
         "BINANCE.BTCUSDT",
         "UPBIT.BTCKRW",
+        "GUM.BTCUSDCP",
     ] {
         let mut sim = bid_behind_five(instrument);
         invalidate_level_book(&mut sim);
@@ -3265,6 +3266,8 @@ fn a_trade_already_shown_in_an_image_takes_the_front_of_the_queue() {
     check_image_lead("UPBIT.BTCKRW", 60 * MS, 1.0);
     // After expiry the earlier drop stays a cancel and the print fills both units.
     check_image_lead("UPBIT.BTCKRW", 60 * MS + 1, 2.0);
+    check_image_lead("GUM.BTCUSDCP", 25 * MS, 1.0);
+    check_image_lead("GUM.BTCUSDCP", 25 * MS + 1, 2.0);
 }
 
 fn check_image_lead(instrument: &str, lead: Timestamp, expected_fill: f64) {
@@ -7049,6 +7052,7 @@ fn special_queue_models_and_book_leading_feeds_keep_private_depth() {
         "KRAKEN.BTCUSDP",
         "KUCOIN.BTCUSDTP",
         "HYPERLIQUID.BTCUSDCP",
+        "GUM.BTCUSDCP",
         "KALSHI.TEST",
         "COINBASE.BTCUSD",
         "GATE.BTCUSDT",

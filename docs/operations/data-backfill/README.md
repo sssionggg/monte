@@ -287,6 +287,7 @@ path and native ID. Numeric IDs come from the recorder configuration.
 | Crypto.com | `cdc/funding/<instrument_name>` | Hourly `funding_hist` valuation |
 | Extended | `extended/perp/funding/<market>` | Settled rate |
 | Gate | `gate/perp/funding/<symbol>` | USDT futures history |
+| Gum Perps | `gum/perp/funding/<symbol>` | Hourly basis points divided by 10,000, positive when longs pay |
 | HelloTrade | `hellotrade/funding/<native_id>` | Settled rate and mark price from [market funding history](https://docs.hello.trade/developer-tools/rest-api/public-endpoints#get-api-historic-funding-rates) |
 | Hyperliquid | `hyperliquid/funding/<coin>` | Per-coin history including builder-deployed perpetuals |
 | Kalshi | `kalshi/perp/funding/<ticker>` | Margin funding history, with the replay mark because the reported price is per contract |

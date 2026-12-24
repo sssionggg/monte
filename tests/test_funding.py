@@ -295,6 +295,7 @@ else:
             "CDC": ({"instrument_name": "BTCUSD-PERP"}, "BTCUSD-PERP", "BTCUSDP"),
             "EXTENDED": ({"market": "BTC-USD"}, "BTC-USD", "BTCUSDCP"),
             "GATE": ({"category": "perp", "symbol": "BTC_USDT"}, "BTC_USDT", "BTCUSDTP"),
+            "GUM": ({"symbol": "BTC"}, "BTC", "BTCUSDCP"),
             "HELLOTRADE": ({"native_id": "BTC"}, "BTC", "BTCUSDCP"),
             "KALSHI": ({"category": "perp", "ticker": "KXBTCPERP"}, "KXBTCPERP", "PERP.BTCUSDP"),
             "KUCOIN": ({"category": "perp", "symbol": "XBTUSDTM"}, "XBTUSDTM", "BTCUSDTP"),
@@ -348,6 +349,7 @@ else:
             ("kalshi/perp", "KXBTCPERP", "KALSHI.PERP.BTCUSDP"),
             ("hellotrade", "BTC", "HELLOTRADE.BTCUSDCP"),
             ("travix", "BTC-USDC", "TRAVIX.BTCUSDCP"),
+            ("gum/perp", "BTC", "GUM.BTCUSDCP"),
         ]:
             path = self.root / f"{prefix}/funding/{native}/2026/10/22/{day}_{day + DAY}.avro"
             path.parent.mkdir(parents=True)

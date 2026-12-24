@@ -162,6 +162,14 @@ impl Market {
                 ))
                 .query(&[("contract", id)])
                 .query(&[("limit", 1000), ("to", seconds - 1)]),
+            // Both bounds are inclusive. The newest rows come first.
+            "GUM" => http
+                .get(format!("{}/fundingRate/{id}/history", gum::REST))
+                .query(&[
+                    ("startTime", (start / 1000).max(1)),
+                    ("endTime", seconds - 1),
+                    ("limit", 500),
+                ]),
             "LIGHTER" => http
                 .get(format!("{}/api/v1/fundings", lighter::DEFAULT_REST_URL))
                 .query(&[("market_id", id.as_str()), ("resolution", "1h")])
@@ -229,6 +237,7 @@ impl Market {
             }
             "AFPERPS" => &data["history"],
             "GATE" => data,
+            "GUM" => &data["entries"],
             "LIGHTER" => {
                 ensure!(
                     data["code"] == 200 && data["resolution"] == "1h",
@@ -294,6 +303,10 @@ impl Market {
                     )
                 }
                 "GATE" => (seconds("t")?, decimal(&v["r"])?),
+                "GUM" => {
+                    ensure!(v["symbol"] == self.native, "unexpected Gum market");
+                    (seconds("timestamp")?, decimal(&v["rateBps1h"])? / 10000.)
+                }
                 "LIGHTER" => {
                     let sign = match v["direction"].as_str() {
                         Some("long") => 1.,
@@ -554,6 +567,11 @@ mod tests {
             ),
             ("GATE", "BTC_USDT", json!([{"t":1735689600,"r":"-0.0001"}])),
             (
+                "GUM",
+                "BTC",
+                json!({"entries":[{"symbol":"BTC","rateBps1h":-1.0,"timestamp":1735689600}]}),
+            ),
+            (
                 "CDC",
                 "BTCUSD-PERP",
                 json!({"code":0,"result":{"data":[{"t":1735689600000u64,"v":"-0.0001"}]}}),
@@ -649,6 +667,11 @@ mod tests {
         assert!(okx.decode(&json!({"code":"0","data":[{"instId":"BTC-USDT-SWAP","instType":"SWAP","fundingTime":"1","fundingRate":"0.01","realizedRate":""}]})).is_err());
         assert!(okx.decode(&json!({"code":"0","data":[{"instId":"ETH-USDT-SWAP","instType":"SWAP","fundingTime":"1","realizedRate":"0.01"}]})).is_err());
         assert!(
+            market("GUM", "BTC")
+                .decode(&json!({"entries":[{"symbol":"ETH","rateBps1h":0.1,"timestamp":1735689600}]}))
+                .is_err()
+        );
+        assert!(
             market("BITGET", "BTCUSDT")
                 .decode(&json!({"code":"400","data":[]}))
                 .is_err()
@@ -676,6 +699,7 @@ mod tests {
         let http = Client::new();
         for (venue, id, expected) in [
             ("GATE", "BTC_USDT", "to=1735689599"),
+            ("GUM", "BTC", "endTime=1735689599"),
             ("LIGHTER", "1", "end_timestamp=1735689600"),
             ("OKX", "BTC-USDT-SWAP", "after=1735689600000"),
             ("BITGET", "BTCUSDT", "pageNo=2"),

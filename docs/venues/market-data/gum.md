@@ -1,10 +1,10 @@
 # Gum Perps Market Data
 
-Live-only order book images and trades for Gum's USDC perpetual futures.
+Live-only order book images and trades, and the funding rate history, for Gum's USDC perpetual futures.
 
 [Gum](https://github.com/jupnet/gum-perp-sdk) is an exchange on the Jupnet chain. It lists **perpetual futures** (contracts that follow an asset's price and never expire) on crypto assets and on some stocks. The chain matches the orders. A public API relays the resulting book and trades, and that API is what we record.
 
-Use these recordings for replay, signal sampling and live Signals. Monte cannot trade on Gum or simulate trading there yet. See [Simulation](#simulation).
+Use these recordings for replay, signal sampling, live Signals and [strategy simulation](#simulation). Monte cannot place orders on Gum yet.
 
 | | |
 | --- | --- |
@@ -15,8 +15,8 @@ Use these recordings for replay, signal sampling and live Signals. Monte cannot 
 | **Same-event correlation** | **Trades only**. Fills from one transaction share a `tradeId`. Nothing links a trade to a book image |
 | **Venue time ⇒ distinct event** | **No**. Chain time has a resolution of one second, so many events share it |
 | **Clock** | Replay on `receivedTimestampNs`. Chain time and server send time are preserved. `supports_venue_time`: **no** |
-| **Seeding & backfill** | Every image is a complete starting book, live and in replay. Live-only, no backfill |
-| **Simulation & trading** | Signals only. No simulator queue model and no order entry |
+| **Seeding & backfill** | Every image is a complete starting book, live and in replay. Live-only, no backfill. Funding can be backfilled |
+| **Simulation & trading** | Simulation on receive time with an estimated queue position ([Levels](../../concepts/simulator-fill-model/level-venues.md)) and a 25 ms book lead. No order entry |
 | **Units** | Base units (`0.5` means 0.5 BTC). No `instrument-metadata.json` entry needed |
 | **Config hot-reload** | Yes for additions, checked every 60 s by default. Restart to remove markets |
 | **Tardis support** | No |
@@ -99,13 +99,21 @@ To check whether a recording is missing trades, compare it with `GET /trades/{sy
 
 ## Simulation
 
-[Strategy simulation](../../concepts/simulator-fill-model/README.md) is **not supported** for Gum, on receive time or on [venue time](../../concepts/execution-and-simulator-semantics.md#venue-time). The simulator rejects any `GUM` instrument.
+[Strategy simulation](../../concepts/simulator-fill-model/README.md) supports Gum as a [level venue](../../concepts/simulator-fill-model/level-venues.md). Gum shows how much rests at each price but not whose orders they are, so the simulator estimates how much is ahead of a simulated order.
 
-To decide when a simulated order fills, the simulator needs to estimate how many orders are ahead of it at the same price. We have not yet measured how Gum's book and trades should feed that estimate. Venue time would not help, because a resolution of one second cannot say which event came first. You can still use Gum as a Signal in a simulation that trades elsewhere.
+The book lead decides how it reads a trade that arrives just after the image showing it. For example, suppose our simulated bid has 5 units ahead of it. An image shows that level drop by 2, and 3 ms later a trade for 2 units arrives at the same price. Both describe one event, so the simulator counts it once, as a trade that took 2 units from the front of the queue. A trade can explain a drop for up to **25 ms** after it. See [the measurements](../../concepts/simulator-fill-model/level-venue-measurements.md#gum).
 
-The default fees are recorded for when a model exists: 0.5 bps for a resting order and 3.5 bps for an aggressor (1 bp is 0.01% of the trade's value). `GET /markets` returned these for all 13 markets on 2026-12-23. The venue's documentation does not describe the fields.
+- **Receive time only.** The simulator refuses [venue time](../../concepts/execution-and-simulator-semantics.md#venue-time) for Gum. Chain time has a resolution of one second, which cannot say whether our order arrived before a trade.
+- **Fills between images are approximate.** Images are about 100 ms apart. An order that joined and left in between is invisible, and a cancel and a trade at the same price in one interval appear as one change.
+- **Fees** default to 0.5 bps for a resting order and 3.5 bps for an aggressor (1 bp is 0.01% of the trade's value). `GET /markets` returned these for all 13 markets on 2026-12-23. The venue's documentation does not describe the fields.
+- **Order size.** Simulated orders follow the recorded step and the minimum quantity and value. The minimum value was $5 on every market we saw.
+- **No liquidation or margin.** As on every venue, the simulator does not check that the account could hold the position.
 
-[Funding](../../operations/data-backfill/README.md#perpetual-funding), the periodic payment between holders of long and short perpetual positions, is not archived for Gum.
+### Funding
+
+[Funding](../../operations/data-backfill/README.md#perpetual-funding) is the periodic payment between holders of long and short positions. Gum pays it every hour. A positive rate means that longs pay shorts.
+
+The funding collector downloads `GET /fundingRate/{symbol}/history` for every recorded market and keeps the rate that applied to each hour. Gum reports no settlement price, so a simulation uses the recorded price at that time. BTC history goes back to at least July 2026, so you can backfill it from before our first recording.
 
 ## Recording and Development
 
@@ -180,4 +188,4 @@ The committed test recording is 70 seconds of ZEC: 708 messages in 703 packets, 
 ### Venue documentation
 
 - [WebSocket API](https://github.com/jupnet/gum-perp-sdk/blob/main/docs/WEBSOCKET_API.md): subscriptions, limits and close codes
-- [REST API](https://github.com/jupnet/gum-perp-sdk/blob/main/docs/REST_API.md): `GET /markets` and `GET /trades/{symbol}`
+- [REST API](https://github.com/jupnet/gum-perp-sdk/blob/main/docs/REST_API.md): `GET /markets`, `GET /trades/{symbol}` and `GET /fundingRate/{symbol}/history`

@@ -1,0 +1,23 @@
+{
+  "closed_usd": 45.337765031499984,
+  "instr_stats": {
+    "GUM.ZECUSDCP": {
+      "aggr_volume": 0.0,
+      "ending_mark_price": 721.425,
+      "ending_position": -0.063,
+      "max_position": 0.04800000000000001,
+      "min_position": -0.08,
+      "num_cancel_attempts": 155,
+      "num_cancel_rejects": 0,
+      "num_cancel_successes": 144,
+      "num_fills": 28,
+      "num_submit_attempts": 165,
+      "num_submit_rejects": 10,
+      "num_submit_successes": 155,
+      "pass_volume": 0.3750000000000001,
+      "volume": 0.3750000000000001
+    }
+  },
+  "num_actions": 320,
+  "pnl": -0.11200996850001133
+}

@@ -72,7 +72,7 @@ def _perp_native(venue: str, item: dict) -> str | None:
         return item["instrument_name"] if item["instrument_name"].endswith("-PERP") else None
     if venue == "EXTENDED":
         return item["market"] if not item["market"].endswith("SPOT-USD") else None
-    if venue in {"QFEX", "TRAVIX"}:
+    if venue in {"GUM", "QFEX", "TRAVIX"}:
         return item["symbol"]
     if venue == "KALSHI":
         return item["ticker"] if item["category"] == "perp" else None

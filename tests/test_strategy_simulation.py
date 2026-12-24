@@ -2109,12 +2109,13 @@ class StrategySimulationTests(unittest.TestCase):
 
     def run_level_venue_quoter(
         self, fixture: str, instrument: str, *, rejects_cross_the_strategys_book: bool = True,
-        window: str = "2026-10-26_023020_023120",
+        window: str = "2026-10-26_023020_023120", quantity: float = 0.001,
     ) -> tuple[dict, list[dict]]:
         """Run a level venue's Quoter fixture: 0.25 bp either side of the
-        venue's own midpoint, 0.001 BTC a side, over 02:30:20-02:31:20 UTC on
-        2026-10-26 or `window`. Replay starts at the recording's start, so the book is
-        seeded from the snapshot the venue sent on subscribe.
+        venue's own midpoint, 0.001 BTC (or `quantity`) a side, over
+        02:30:20-02:31:20 UTC on 2026-10-26 or `window`. Replay starts at the
+        recording's start, so the book is seeded from the snapshot the venue
+        sent on subscribe.
 
         Checks what holds on every level venue, and returns the instrument's
         stats and the responses for the venue's own checks: fills come at the
@@ -2138,7 +2139,7 @@ class StrategySimulationTests(unittest.TestCase):
         self.assertLess(expected_config["init_ns"], expected_config["start_ns"])
         (quoter,) = expected_strategy["actors"]
         self.assertEqual(quoter["instrument"], instrument)
-        self.assertEqual(quoter["quantity"], 0.001)
+        self.assertEqual(quoter["quantity"], quantity)
         self.assertEqual(quoter["baseline_edge_bps"], 0.25)
         (valuation,) = [
             signal for signal in expected_strategy["signals"] if signal["id"] == quoter["valuation"]
@@ -2167,7 +2168,7 @@ class StrategySimulationTests(unittest.TestCase):
             self.assertEqual(fill["side"], order["side"])
             self.assertEqual(fill["price"], order["price"])
             filled[fill["internal_order_id"]] += float(fill["quantity"])
-        self.assertLessEqual(max(filled.values()), 0.001 + 1e-12)
+        self.assertLessEqual(max(filled.values()), quantity + 1e-12)
         for reject in (row for row in responses if row["response_type"] == "rejected"):
             if (
                 quoter["price_change_mode"] == "modify"
@@ -2748,6 +2749,28 @@ class StrategySimulationTests(unittest.TestCase):
         self.assertEqual(first["side"], "sell")
         self.assertEqual(float(first["price"]), 45649)
         self.assertEqual(float(first["quantity"]), 0.001)
+
+    def test_gum_zecusdcp_simulation_matches_fixtures(self) -> None:
+        """GUM.ZECUSDCP, a level venue sending whole images whose trades arrive
+        a few milliseconds after the image that shows them. 0.02 ZEC a side,
+        because Gum's minimum order is $5. The recording has 13 prints: 26 of
+        the 28 fills come from images crossing our orders and two from prints.
+        """
+        stats, responses = self.run_level_venue_quoter(
+            "gum_zecusdcp", "GUM.ZECUSDCP", window="2026-12-23", quantity=0.02
+        )
+        self.assertEqual(stats["num_fills"], 28)
+        self.assertAlmostEqual(stats["pass_volume"], 0.375)
+        self.assertEqual(stats["num_submit_rejects"], 10)
+        # An image's best bid, 0.021 at 720.76, reaches our offer there.
+        first = next(row for row in responses if row["response_type"] == "fill")
+        self.assertEqual(int(first["timestamp"]), 1798056309351234000)
+        self.assertEqual((first["side"], first["price"]), ("sell", "720.76"))
+        self.assertAlmostEqual(float(first["fee_quote"]), 0.02 * 720.76 * 0.5e-4)
+        # A buy of 0.007 prints at our offer's price with nothing ahead of it.
+        (printed,) = self.fills_at(responses, "721.39")
+        self.assertEqual(int(printed["timestamp"]), 1798056364010951000)
+        self.assertAlmostEqual(float(printed["quantity"]), 0.007)
 
     def test_qfex_aaplusdp_simulation_matches_fixtures(self) -> None:
         """QFEX.AAPLUSDP, a level venue sending full 20-level snapshots every

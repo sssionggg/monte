@@ -247,7 +247,8 @@ You can set `clock: "venue"` for any instrument with a simulator fill model
 whose replay can supply `venue_timestamp_ns` on at least one stream
 (`monte_simulator::supports_venue_time`). This check applies to the feed,
 so even a recording with no timed updates can pass it. On-chain replay and
-HelloTrade supply no separate venue timestamps.
+HelloTrade supply no separate venue timestamps. Gum's are in whole seconds,
+too coarse to time orders against its book, so Gum is refused too.
 
 Check your recording for timestamp coverage, clock drift, and differences
 between book and trade timestamps before interpreting fills. Venue time can
@@ -393,8 +394,8 @@ Fills are driven by market data:
   ahead of it.
 - Order-by-order venues (Kuru, KURU2, Crystal): the simulated
   order queues behind the venue's named orders.
-- Level venues (Binance, Bitget, Bybit, Coinbase, Gate, HelloTrade, Hyperliquid,
-  Kraken, Lighter, OKX) send levels, as images of every level or as changes to
+- Level venues (Binance, Bitget, Bybit, Coinbase, Gate, Gum, HelloTrade,
+  Hyperliquid, Kraken, Lighter, OKX) send levels, as images of every level or as changes to
   the levels that moved. A simulated order keeps an estimate of the real
   quantity ahead of it:
   - Trades at its price take from that first.

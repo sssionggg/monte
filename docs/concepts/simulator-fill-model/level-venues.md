@@ -14,7 +14,7 @@
   fills it,** at its own price, from only what those levels hold. A crossed
   book message fills nothing, and on Lighter neither does one crossing an
   order whose cancel or modify is already in flight.
-- **The book can lead its trades** on ATLAS, Coinbase, Extended, Gate,
+- **The book can lead its trades** on ATLAS, Coinbase, Extended, Gate, Gum,
   Hyperliquid spot and perpetuals, Kraken Futures, KuCoin futures, Polymarket
   and Upbit. If a delayed trade explains a drop within the venue's book
   lead, the simulator replaces the estimated cancellation with the trade
@@ -52,7 +52,7 @@ between images on spot and perpetual markets.
 
 | Kind | Venues | Each book message |
 | --- | --- | --- |
-| Images | Based (partial depth), Binance (20-level partial stream), HelloTrade, Hyperliquid, PENDLELOB (APY-keyed), QFEX, Upbit | Every level the venue shows |
+| Images | Based (partial depth), Binance (20-level partial stream), Gum, HelloTrade, Hyperliquid, PENDLELOB (APY-keyed), QFEX, Upbit | Every level the venue shows |
 | Changes | ATLAS, Based (diff-depth stream), Binance (diff-depth stream), Bitget, Bybit, CDC, Coinbase, Extended, Gate, Hyperliquid (spot and perpetual BBO), Kalshi, Kraken, Kraken Futures, KuCoin, Lighter, OKX, Polymarket, Travix | The new quantity of each level that moved, after the whole book once on subscribe. Based, Binance, Bitget, Bybit, CDC, Extended, Gate, Kalshi, Kraken, Kraken Futures, KuCoin, Polymarket, and Travix also send an image every minute. |
 
 Binance's recorder has used the diff-depth stream since 2026-10-28; older

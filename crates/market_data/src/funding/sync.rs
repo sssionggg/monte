@@ -4,7 +4,7 @@ use anyhow::{anyhow, bail};
 use apache_avro::{Schema, Writer};
 use monte_venues::{
     aftermath_perps::definition as af,
-    atlas, based, binance, bitget, bybit, cdc, extended, gate,
+    atlas, based, binance, bitget, bybit, cdc, extended, gate, gum,
     hellotrade::{self, HelloTradeNetwork},
     hyperliquid, kalshi, kucoin, lighter, okx, qfex, travix,
 };
@@ -35,7 +35,7 @@ impl Market {
         ensure!(is_perp_instrument(id), "expected a perpetual instrument");
         let suffix = match venue {
             "BINANCE" | "BYBIT" | "BASED" | "BITGET" => ("P", ""),
-            "HELLOTRADE" | "HYPERLIQUID" if !symbol.contains('.') => ("USDCP", ""),
+            "GUM" | "HELLOTRADE" | "HYPERLIQUID" if !symbol.contains('.') => ("USDCP", ""),
             "OKX" => ("USDTP", "-USDT-SWAP"),
             "GATE" => ("USDTP", "_USDT"),
             "QFEX" => ("USDP", "-USD"),
@@ -90,6 +90,9 @@ impl Market {
                 )
                 .await,
             ),
+            "GUM" => {
+                one_definition(gum::definitions(http, gum::REST, &[gum::MarketId { symbol }]).await)
+            }
             "HELLOTRADE" => one_definition(
                 hellotrade::market::fetch_definitions(
                     HelloTradeNetwork::Mainnet.market_data_url(),
