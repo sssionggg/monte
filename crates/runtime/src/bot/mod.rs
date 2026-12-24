@@ -4537,6 +4537,25 @@ mod tests {
         assert_validates_and_dry_runs_offline(&dir, &config, &strategy);
     }
 
+    /// Nor a connection to Gum or a key.
+    #[test]
+    fn gum_config_validates_and_dry_runs_offline() {
+        let dir = test_dir("gum-dry-run");
+        let config = r#"{
+              "strategy_id": "Strategy:gum",
+              "venue": {
+                "type": "Gum",
+                "instrument": "GUM.SOLUSDCP",
+                "tick_size": 0.001,
+                "order_ttl_ms": 60000,
+                "max_order_quantity": 1,
+                "max_order_quote_notional": 100
+              }
+            }"#.to_string();
+        let strategy = strategy_json().replace("KURU2.XAUT0USDC", "GUM.SOLUSDCP");
+        assert_validates_and_dry_runs_offline(&dir, &config, &strategy);
+    }
+
     /// Nor a connection to Hyperliquid or a key.
     #[test]
     fn hyperliquid_config_validates_and_dry_runs_offline() {

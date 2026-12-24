@@ -52,19 +52,24 @@ pub fn phoenix_signer(venue_config: &VenueConfig) -> Result<SolanaSigner, String
         return SolanaSigner::from_file(Path::new(path.trim()))
             .map_err(|error| format!("cannot read the Phoenix keypair file: {error}"));
     }
-    let env = venue_config.private_key_env();
+    signer_from_env("Phoenix", venue_config.private_key_env())
+}
+
+/// The wallet whose secret key the environment variable `env` holds, in
+/// base58 or as a JSON byte array. `venue` names it in errors.
+pub(crate) fn signer_from_env(venue: &str, env: &str) -> Result<SolanaSigner, String> {
     let secret =
-        std::env::var(env).map_err(|_| format!("missing Phoenix signing key env var {env}"))?;
+        std::env::var(env).map_err(|_| format!("missing {venue} signing key env var {env}"))?;
     let secret = secret.trim();
     if secret.is_empty() {
-        return Err(format!("Phoenix signing key env var {env} is empty"));
+        return Err(format!("{venue} signing key env var {env} is empty"));
     }
     if secret.starts_with('[') {
         SolanaSigner::from_json_bytes(secret)
     } else {
         SolanaSigner::from_base58(secret)
     }
-    .map_err(|error| format!("Phoenix signing key in {env}: {error}"))
+    .map_err(|error| format!("{venue} signing key in {env}: {error}"))
 }
 
 /// The signing wallet's address, base58.

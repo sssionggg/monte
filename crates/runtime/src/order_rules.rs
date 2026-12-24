@@ -154,6 +154,19 @@ pub fn bybit_order_rules(
     )
 }
 
+/// Gum: whole steps of `quantity_step`, at least `min_quantity`, and worth at
+/// least `min_notional`, matching what `recorded_size_rules` gives simulation.
+pub fn gum_order_rules(
+    definition: &monte_venues::gum::MarketDefinition,
+) -> Result<OrderSizeRules, String> {
+    step_order_rules(
+        "quantity_step",
+        &definition.quantity_step,
+        &Some(definition.min_quantity.clone()),
+        &Some(definition.min_notional.clone()),
+    )
+}
+
 /// QFEX: whole steps of `quantity_step` and at least `min_quantity`, matching
 /// what `recorded_size_rules` gives simulation.
 pub fn qfex_order_rules(
@@ -349,6 +362,25 @@ mod tests {
             "tick_size": "0.1", "qty_step": "0.0001", "min_size": "0.0001", "min_notional": "5"}"#;
         let live = bitget_order_rules(&serde_json::from_str(definition).unwrap()).unwrap();
         assert_eq!(live.size_units, Some(10_000.0));
+        assert_eq!(live.size_units, recorded.size_units);
+        assert_eq!(Some(live.min_quantity), recorded.min_quantity);
+        assert_eq!(Some(live.min_notional), recorded.min_notional);
+    }
+
+    /// The same for Gum, whose fixture is a ZEC recording.
+    #[test]
+    fn gum_rules_match_the_recorded_size_rules() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/fixtures/market_data");
+        let recorded = monte_market_data::replay::recorded_size_rules(&root, "GUM.ZECUSDCP");
+        let recorded = recorded.unwrap().expect("the fixture is recorded");
+        let definition = r#"{"schema_version": 1, "instrument": "GUM.ZECUSDCP",
+            "symbol": "ZEC", "market_address": "x", "base": "ZEC", "quote": "USDC",
+            "tick_size": "0.01", "quantity_step": "0.001", "min_quantity": "0.001",
+            "min_notional": "5", "base_decimals": 6, "base_lot_size": 1000,
+            "quote_lot_size": 10}"#;
+        let live = gum_order_rules(&serde_json::from_str(definition).unwrap()).unwrap();
+        assert_eq!(live.size_units, Some(1_000.0));
         assert_eq!(live.size_units, recorded.size_units);
         assert_eq!(Some(live.min_quantity), recorded.min_quantity);
         assert_eq!(Some(live.min_notional), recorded.min_notional);

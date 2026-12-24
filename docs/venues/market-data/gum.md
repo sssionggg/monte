@@ -4,7 +4,7 @@ Live-only order book images and trades, and the funding rate history, for Gum's 
 
 [Gum](https://github.com/jupnet/gum-perp-sdk) is an exchange on the Jupnet chain. It lists **perpetual futures** (contracts that follow an asset's price and never expire) on crypto assets and on some stocks. The chain matches the orders. A public API relays the resulting book and trades, and that API is what we record.
 
-Use these recordings for replay, signal sampling, live Signals and [strategy simulation](#simulation). Monte cannot place orders on Gum yet.
+Use these recordings for replay, signal sampling, live Signals and [strategy simulation](#simulation). To trade live, see [Gum Perps Order Entry](../order-entry/gum.md).
 
 | | |
 | --- | --- |
@@ -16,7 +16,7 @@ Use these recordings for replay, signal sampling, live Signals and [strategy sim
 | **Venue time ⇒ distinct event** | **No**. Chain time has a resolution of one second, so many events share it |
 | **Clock** | Replay on `receivedTimestampNs`. Chain time and server send time are preserved. `supports_venue_time`: **no** |
 | **Seeding & backfill** | Every image is a complete starting book, live and in replay. Live-only, no backfill. Funding can be backfilled |
-| **Simulation & trading** | Simulation on receive time with an estimated queue position ([Levels](../../concepts/simulator-fill-model/level-venues.md)) and a 25 ms book lead. No order entry |
+| **Simulation & trading** | Simulation on receive time with an estimated queue position ([Levels](../../concepts/simulator-fill-model/level-venues.md)) and a 25 ms book lead. [Order entry](../order-entry/gum.md) over a signed WebSocket |
 | **Units** | Base units (`0.5` means 0.5 BTC). No `instrument-metadata.json` entry needed |
 | **Config hot-reload** | Yes for additions, checked every 60 s by default. Restart to remove markets |
 | **Tardis support** | No |

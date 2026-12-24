@@ -19,7 +19,7 @@ pub enum KeyUse {
     /// EVM or off-chain venues).
     SolanaBlockhash,
     /// Signs for an off-chain or non-EVM venue (AftermathPerps, Atlas,
-    /// Extended, HelloTrade, Hyperliquid, Kalshi, Lighter, QFEX, Travix), whose signing
+    /// Extended, Gum, HelloTrade, Hyperliquid, Kalshi, Lighter, QFEX, Travix), whose signing
     /// nonces are not checked against the others; it shares its key with nothing.
     Unshared,
 }

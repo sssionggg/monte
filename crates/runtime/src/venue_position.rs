@@ -7,7 +7,7 @@
 //! startup cancels have left nothing resting, so no fill can move it before
 //! the first quote, and the strategy starts from it:
 //!
-//! - a perpetual (HelloTrade, Hyperliquid, Lighter, ATLAS, Bitget) from the
+//! - a perpetual (Gum, HelloTrade, Hyperliquid, Lighter, ATLAS, Bitget) from the
 //!   account's position;
 //! - a spot venue (KURU2, Crystal) from its base balance minus the venue's
 //!   `target_base_quantity`, the balance it holds when flat. A fill moves the
@@ -40,6 +40,7 @@ pub fn venue_starting_positions(
         | VenueConfig::EdgeX(_)
         | VenueConfig::Atlas(_)
         | VenueConfig::Bitget(_)
+        | VenueConfig::Gum(_)
         | VenueConfig::HelloTrade(_)
         | VenueConfig::Lighter(_)
         | VenueConfig::Ondo(_)
@@ -150,6 +151,9 @@ pub(crate) fn account_address(config: &VenueConfig) -> Result<String, String> {
     }
     if matches!(config, VenueConfig::Phoenix(_)) {
         return crate::phoenix::phoenix_authority(config);
+    }
+    if matches!(config, VenueConfig::Gum(_)) {
+        return crate::gum::gum_wallet(config);
     }
     if let VenueConfig::Qfex(venue) = config {
         return crate::qfex::qfex_account_label(venue);

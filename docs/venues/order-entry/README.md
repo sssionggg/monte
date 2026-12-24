@@ -19,6 +19,7 @@ How each venue's order entry behaves: how orders reach the venue, what it accept
 | [Coinbase](coinbase.md) | CEX | Spot | REST (CDP JWT) + `user` WS | No | No (`batch_cancel`) | None | [Yes](../market-data/coinbase.md) |
 | [EdgeX](edgex.md) | Off-chain | USDC perpetual | Signed REST | No | Yes, per contract | None | [Yes](../market-data/edgex.md) |
 | [Extended](extended.md) | Off-chain (Arc) | Spot, perpetual | SNIP-12 signed REST + account WS | `cancelId` replace | Yes (`massCancel`) | `deadmanswitch` (30 s) | [Yes](../market-data/extended.md) |
+| [Gum Perps](gum.md) | Jupnet | Perpetual | Ed25519 signed WS | No | No (REST sweep only) | None (`order_ttl_ms`) | [Yes](../market-data/gum.md) |
 | [Hyperliquid](hyperliquid.md) | Hyperliquid | Perpetual, prediction market (HIP-4) | Signed L1 actions over WS | `batchModify` (pipelined) | No | `scheduleCancel` (30 s) | [Yes](../market-data/hyperliquid.md) |
 | [Kalshi](kalshi.md) | Off-chain | Binary event, perpetual | REST V2/Margin + User WS (Ed25519/RSA-PSS) | Yes (`amend`) | No | None (`cancel_order_on_pause`) | [Yes](../market-data/kalshi.md) |
 | [Kraken](kraken.md) | CEX | Spot | Auth WS v2 + REST v0 | No | No (account-wide only) | None | [Yes](../market-data/kraken.md) |
@@ -61,6 +62,7 @@ New to trading terms? See the [Trading & Market-Making Primer](../../trading-pri
 | [Coinbase](coinbase.md) | `coinbase-oe`, REST + `user` WS | CDP API key name + private key (no gas); portfolio spot balances | No | None (rejected at startup) | None |
 | [EdgeX](edgex.md) | `edgex-oe`, REST | API credentials and trading key, USDC collateral | No | Cancel and submit | None |
 | [Extended](extended.md) | `extended-oe`, SNIP-12 REST + account WS | `EXTENDED_API_KEY` + Stark key (`STRATEGY_PRIVATE_KEY`, no gas); USDC collateral / spot balances | No | New signed order with `cancelId`; matching-engine reject cancels parent (local/REST reject keeps parent) | None |
+| [Gum Perps](gum.md) | `gum-oe`, signed WS + REST | Jupnet wallet key (`STRATEGY_PRIVATE_KEY` base58 / JSON bytes, no gas); USDC collateral in a trading account | No | None (refused) | None |
 | [Hyperliquid](hyperliquid.md) | `hyperliquid-oe`, signed L1 WS | API wallet key for `account_address` or `vault_address` (no gas); perp balance (perps) / spot USDC + outcome shares (HIP-4) | No | `batchModify` by cloid (same cloid, pipelined); crossing cancels old | None |
 | [Kalshi](kalshi.md) | `kalshi-oe`, REST V2/Margin + User WS | Ed25519 or RSA-PSS key (`KALSHI_API_KEY_ID`/`KALSHI_PRIVATE_KEY_PEM`, no gas); USD cash | No | `amend` (non-pipelined, replaces `order_id`) | None (`cancel_order_on_pause`) |
 | [Kraken](kraken.md) | `kraken-oe`, Auth WS v2 + REST v0 | `KRAKEN_API_KEY` + base64 secret (no gas); spot balances | No | None (rejected at startup) | None |
@@ -90,6 +92,7 @@ New to trading terms? See the [Trading & Market-Making Primer](../../trading-pri
 | [Coinbase](coinbase.md) | `user` channel (cumulative deltas) | Balance − `target_base_quantity` | Cancelled | Batched `batch_cancel` by order ID · 10 s | REST `batch_cancel` of open orders on product |
 | [EdgeX](edgex.md) | REST fill history | Account | Cancel own and refuse foreign | Contract cancel-all · 10 s | Cancel and recheck |
 | [Extended](extended.md) | Account WS `TRADE` | Account (perp) / balance − `target_base_quantity` (spot) | Cancelled (other market stops startup) | One `massCancel` · 10 s | Worker sends `massCancel` (DMS stays armed) |
+| [Gum Perps](gum.md) | `Fill` account events, order history on recovery | Account | Cancelled (other market or isolated margin stops startup) | Cancel per order + REST sweep · 10 s | REST cancel-all until nothing rests |
 | [Hyperliquid](hyperliquid.md) | `userFills` | Account (perp) / `+<enc>` share balance − `target_base_quantity` (HIP-4) | Cancelled | Cancel per order (1 batch) · 10 s | Socket cancels + REST open-orders sweep (`scheduleCancel` fallback) |
 | [Kalshi](kalshi.md) | User WS `fill` + `GET .../fills` | Account (events minus `target_base_quantity`) | Cancelled (other ticker stops startup) | Per-order REST `DELETE` · 10 s | Per-order REST `DELETE` |
 | [Kraken](kraken.md) | `executions` channel (`trade`) | Config (`target_base_quantity`) | Cancelled | Cancel per order by `cl_ord_id` · 10 s | Socket `cancel_order` + REST `OpenOrders` sweep |

@@ -11,8 +11,8 @@ signed position across repeated reads. Workers share these checks so that
 the same evidence leads to the same order events even when venues use
 different protocols.
 
-Atlas, Extended, Hyperliquid, Kalshi, Lighter, Phoenix, Polymarket, Travix and QFEX
-use shared records for individual orders during live trading and recovery.
+Atlas, Extended, Gum, Hyperliquid, Kalshi, Lighter, Phoenix, Polymarket, Travix and
+QFEX use shared records for individual orders during live trading and recovery.
 Binance, Based, Bitget, Bybit, Coinbase, HelloTrade, Kraken spot and OKX
 use the ledger continuously for live updates and history. Binance and Based
 also register outstanding orders at disconnect, along with Atlas, Kalshi,
@@ -96,6 +96,7 @@ position in each snapshot.
 | --- | --- | --- | --- |
 | Extended | Live | `Keep` with re-arm | Preserve an uncertain placement through empty reads, process other fills and re-arm protection before trading. |
 | Travix | Live | `Keep` | Recover the venue order ID by client order ID and release an unsuccessful cancel when the order is confirmed resting. |
+| Gum | Live | `Keep` | Settle orders by client order ID from the open orders and order history. Write off a placement neither shows only when its signature has expired. Cancel the market over REST when recovery drags on. |
 | Hyperliquid | Live | `SweepMarket` | Cover cancels during recovery, sweep late opens, verify complete fill history and give the final position check a fresh budget. Re-arm when enabled. |
 | Binance | Live | `SweepSymbol` | Cancel orders on the symbol, reconcile cumulative fills and verify an empty book and the account within one settlement deadline. |
 | Based | Live | `SweepSymbol` | Same checks as Binance. Re-arm the dead-man switch for perpetuals before resuming. |

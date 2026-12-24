@@ -433,16 +433,18 @@ pub fn venue_capabilities(venue: &str) -> VenueCapabilities {
             fills_report_fees: true,
             cancel_all: false,
         },
-        // Established from Gum's API docs (`jupnet/gum-perp-sdk`, 2026-12),
-        // not yet from a live account:
+        // Established from Gum's API docs (`jupnet/gum-perp-sdk`, 2026-12)
+        // and the public event streams of live accounts, not yet from orders
+        // of our own:
         // - `place` takes a nonzero u64 `clientOrderId` assigned before
         //   sending, and `cancel` takes that ID in place of `orderId`.
         // - There is no modify or cancel-replace action.
         // - `limit` and `postOnly` orders may both rest.
         // - `Fill` events carry no fee. Only `GET /tradingAccount/{id}/trades`
         //   reports it, so the adapter charges configured fees.
-        // - `cancelAll` is scoped to one market. It stays false until a live
-        //   test pins that each order it removes gets its own `Cancel` event.
+        // - `cancelAll` is scoped to one market, and each order it removes
+        //   gets its own `Cancel` event. The adapter sends it only to sweep:
+        //   a graceful shutdown cancels order by order first.
         "GUM" => VenueCapabilities {
             modify: ModifySupport::Unsupported,
             fills_report_fees: false,

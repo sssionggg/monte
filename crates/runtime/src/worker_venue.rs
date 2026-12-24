@@ -54,6 +54,10 @@ pub fn build_worker_live_venue(
             univ4::univ4_shutdown_grace(venue),
             OrderSizeRules::default(),
         )),
+        VenueConfig::Gum(venue) => {
+            let (live, order_rules) = crate::gum::build_gum_live_venue(config)?;
+            Ok((live, crate::gum::gum_shutdown_grace(venue), order_rules))
+        }
         VenueConfig::HelloTrade(venue) => {
             let (live, order_rules) = hellotrade::build_hellotrade_live_venue(config)?;
             Ok((

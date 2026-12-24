@@ -3,8 +3,22 @@
 use crate::market_rest::{DistinctNames, get_json, validate_symbol};
 use serde::{Deserialize, Serialize};
 
+mod live;
+#[cfg(test)]
+mod order_entry_tests;
+mod orders;
+mod rest;
+mod signing;
+mod units;
+mod wire;
+
+pub use live::{GumLiveConfig, connect_gum_live_venue};
+pub use rest::GumBalanceParams;
+pub(crate) use rest::read_wallet_balances;
+
 pub const VENUE: &str = "GUM";
 pub const REST: &str = "https://api.gum.ag/perps";
+pub const WEBSOCKET: &str = "wss://api.gum.ag/perps/ws";
 pub const DEFINITION_SCHEMA_VERSION: u32 = 1;
 /// USDC native units per USDC, the scale of `quoteLotSize`.
 const QUOTE_NATIVE: f64 = 1_000_000.0;
@@ -31,8 +45,10 @@ struct Market {
 }
 
 #[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct OrderLimitConfig {
     limit: OrderLimits,
+    post_only: Option<OrderLimits>,
 }
 
 #[derive(Deserialize)]
@@ -79,7 +95,14 @@ impl Market {
         if let Some(status) = self.status.as_deref().filter(|status| *status != "active") {
             return Err(format!("Gum {symbol} is not active ({status})"));
         }
-        let limits = &self.order_limit_config.limit;
+        // A strategy sizes both kinds of order by one rule, so take the
+        // stricter minimums. They are the same on every market so far.
+        let OrderLimitConfig { limit, post_only } = &self.order_limit_config;
+        let post_only = post_only.as_ref().unwrap_or(limit);
+        let limits = OrderLimits {
+            min_order_qty: limit.min_order_qty.max(post_only.min_order_qty),
+            min_order_notional: limit.min_order_notional.max(post_only.min_order_notional),
+        };
         for (field, value) in [
             ("tickSize", self.tick_size),
             ("stepSize", self.step_size),
@@ -144,6 +167,33 @@ pub async fn definitions(
 ) -> Result<Vec<MarketDefinition>, String> {
     let url = format!("{}/markets", url.trim_end_matches('/'));
     resolve(ids, &get_json::<Vec<Market>>(http, VENUE, &url).await?)
+}
+
+/// Resolve the market behind `instrument`, for a caller without a runtime.
+pub fn definition_blocking(url: &str, instrument: &str) -> Result<MarketDefinition, String> {
+    let url = format!("{}/markets", url.trim_end_matches('/'));
+    let markets: Vec<Market> = reqwest::blocking::Client::builder()
+        .timeout(std::time::Duration::from_secs(15))
+        .build()
+        .and_then(|http| http.get(&url).send())
+        .and_then(reqwest::blocking::Response::error_for_status)
+        .and_then(reqwest::blocking::Response::json)
+        .map_err(|error| format!("Gum markets: {}", error.without_url()))?;
+    named(instrument, &markets)
+}
+
+fn named(instrument: &str, markets: &[Market]) -> Result<MarketDefinition, String> {
+    let base = instrument
+        .strip_prefix("GUM.")
+        .and_then(|symbol| symbol.strip_suffix("USDCP"))
+        .ok_or_else(|| format!("{instrument} does not name a Gum market"))?;
+    let symbol = markets
+        .iter()
+        .map(|market| &market.symbol)
+        .find(|symbol| symbol.eq_ignore_ascii_case(base))
+        .ok_or_else(|| format!("Gum lists no {base}"))?
+        .clone();
+    resolve(&[MarketId { symbol }], markets).map(|mut found| found.remove(0))
 }
 
 #[cfg(test)]
@@ -222,6 +272,25 @@ mod tests {
             )
         });
         assert_eq!(found, expected);
+    }
+
+    #[test]
+    fn an_instrument_names_its_market() {
+        let markets: Vec<Market> = LISTED
+            .map(|market| serde_json::from_value(row(market)).unwrap())
+            .into();
+        assert_eq!(named("GUM.JUPUSDCP", &markets).unwrap().symbol, "JUP");
+        assert_eq!(
+            named("GUM.WIFUSDCP", &markets).unwrap_err(),
+            "Gum lists no WIF"
+        );
+        for other in ["GUM.JUPUSDC", "PHOENIX.JUPUSDCP"] {
+            assert!(
+                named(other, &markets)
+                    .unwrap_err()
+                    .contains("does not name")
+            );
+        }
     }
 
     #[test]

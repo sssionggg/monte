@@ -482,6 +482,7 @@ const config = withMermaid({
               { text: "Coinbase", link: "/venues/order-entry/coinbase" },
               { text: "EdgeX", link: "/venues/order-entry/edgex" },
               { text: "Extended", link: "/venues/order-entry/extended" },
+              { text: "Gum Perps", link: "/venues/order-entry/gum" },
               { text: "Hyperliquid", link: "/venues/order-entry/hyperliquid" },
               { text: "Kalshi", link: "/venues/order-entry/kalshi" },
               { text: "Kraken", link: "/venues/order-entry/kraken" },

@@ -133,7 +133,7 @@ impl VenueConfig {
     }
 }
 
-fn validate_url(
+pub(crate) fn validate_url(
     value: Option<&str>,
     path: &str,
     schemes: &[&str],

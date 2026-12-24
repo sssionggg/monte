@@ -133,6 +133,9 @@ pub enum BalanceSource {
     /// REST, and the signing wallet's SOL (for fees) over Solana RPC. The
     /// owner is the wallet, base58.
     Phoenix(crate::phoenix::order_entry::PhoenixBalanceParams),
+    /// Gum subaccount: its USDC collateral and position. The owner is the
+    /// wallet, base58.
+    Gum(crate::gum::GumBalanceParams),
 }
 
 /// Reads use a separate client and a bounded timeout.
@@ -175,6 +178,7 @@ impl BalanceReader {
             | BalanceSource::Qfex(_)
             | BalanceSource::Kalshi(_)
             | BalanceSource::Phoenix(_)
+            | BalanceSource::Gum(_)
             | BalanceSource::Travix { .. } => {
                 if owner.trim().is_empty() {
                     return Err(EvmError::new("account identifier is empty"));
@@ -213,6 +217,7 @@ impl BalanceReader {
                 crate::phoenix::order_entry::read_wallet_balances_blocking(params)
                     .map_err(EvmError::new)
             }
+            BalanceSource::Gum(params) => crate::gum::read_wallet_balances(params, &self.owner),
             BalanceSource::HelloTrade { api_url, native_id } => {
                 hellotrade::read_hellotrade_balances(api_url, &self.owner, native_id)
             }

@@ -7,6 +7,7 @@ pub(crate) mod crystal;
 pub(crate) mod edgex;
 pub use edgex::EdgeXVenueConfig;
 pub(crate) mod extended;
+pub(crate) mod gum;
 pub(crate) mod hellotrade;
 pub(crate) mod hyperliquid;
 pub(crate) mod kalshi;
@@ -44,6 +45,7 @@ pub use clmm::{Univ3VenueConfig, Univ4VenueConfig};
 pub use coinbase::{CoinbaseVenueConfig, DEFAULT_COINBASE_API_KEY_NAME_ENV};
 pub use crystal::{CrystalNetworkConfig, CrystalVenueConfig};
 pub use extended::{DEFAULT_EXTENDED_API_KEY_ENV, ExtendedNetworkConfig, ExtendedVenueConfig};
+pub use gum::GumVenueConfig;
 pub use hellotrade::{HelloTradeNetworkConfig, HelloTradeVenueConfig};
 pub use hyperliquid::{HyperliquidNetworkConfig, HyperliquidVenueConfig};
 pub use kalshi::{
